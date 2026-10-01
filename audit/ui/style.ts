@@ -19,4 +19,6 @@ h1 { font-size:28px; margin:8px 0; word-break:break-all; }
 .sev { font:700 11px system-ui; text-transform:uppercase; letter-spacing:.08em; color:#fff; padding:3px 8px; }
 .sev.critical { background:var(--critical); } .sev.high { background:var(--high); }
 .sev.medium { background:var(--medium); } .sev.low { background:var(--low); }
+.error { color:var(--critical); font-family:ui-monospace, monospace; }
+.clean { color:var(--muted); padding:24px 0; }
 `;

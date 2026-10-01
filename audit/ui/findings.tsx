@@ -1,9 +1,9 @@
 /** @jsxImportSource react */
-type F = { kind: string; severity: string; line: number; title: string; why: string };
+import type { Finding } from "../lib/schema";
 
-const ORDER = ["critical", "high", "medium", "low"];
+const ORDER: Finding["severity"][] = ["critical", "high", "medium", "low"];
 
-export function Findings({ findings }: { findings: F[] }) {
+export function Findings({ findings }: { findings: Finding[] }) {
   const sorted = [...findings].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
   return (
     <section>
@@ -15,6 +15,7 @@ export function Findings({ findings }: { findings: F[] }) {
           </div>
         ))}
       </div>
+      {sorted.length === 0 && <p className="clean">No findings.</p>}
       {sorted.map((f, i) => (
         <article key={i} className="finding">
           <span className={`sev ${f.severity}`}>{f.severity}</span>

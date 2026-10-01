@@ -1,5 +1,4 @@
-// Act I–III of the technical deck, condensed. Source narrative:
-// ~/gtm/docs/positioning/technical-deck.md and smithers/.smithers/workflows/demo.tsx
+// Why Smithers, condensed from the Smithers technical deck.
 import { C, box, bullet, write } from "../lib/tty";
 import type { Slide } from "../lib/types";
 

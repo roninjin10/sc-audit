@@ -1,10 +1,20 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Case files are paths relative to the repo root (sc-audit/).
-const ROOT = resolve(import.meta.dir, "../..");
+// The repo root (sc-audit/). Case files and generated output resolve from here,
+// so workflows and scripts behave the same from any working directory.
+export const ROOT = resolve(import.meta.dir, "../..");
 
-export const readContract = (file: string) => readFileSync(resolve(ROOT, file), "utf8");
+export function readContract(file: string) {
+  const path = resolve(ROOT, file);
+  if (!existsSync(path)) {
+    const hint = file.startsWith("DeFiVulnLabs/") && !existsSync(resolve(ROOT, "DeFiVulnLabs/src"))
+      ? " The DeFiVulnLabs submodule is empty: run `git submodule update --init`."
+      : " Paths are relative to the repo root.";
+    throw new Error(`Contract not found: ${file}.${hint}`);
+  }
+  return readFileSync(path, "utf8");
+}
 
 // Contracts in DeFiVulnLabs hold the vulnerable and the fixed contract in one
 // file. Scanners see numbered lines so findings can cite a line.

@@ -8,7 +8,7 @@ export const UI: Slide[] = [
     subtitle: "The workflow ships its own front end.",
     render: () => {
       write(`   ${C.cyan}<UI entry="../ui/report.tsx" title="Audit report" />${C.reset}\n`);
-      nvim("audit/ui/report.tsx", "useGatewayNodeOutput → the report row");
+      nvim("audit/ui/report.tsx", "useRow → the report row");
       nvim("audit/ui/findings.tsx", "severity summary + numbered findings");
       bullet("the Gateway bundles the TSX and serves it next to the run");
     },
@@ -19,9 +19,10 @@ export const UI: Slide[] = [
     live: true,
     render: async () => {
       await sh(
-        `bin/smithers up audit/workflows/audit.tsx --run-id report-demo-$(date +%s) ` +
-          `--input '{"file":"DeFiVulnLabs/src/test/txorigin.sol"}' >/dev/null 2>&1; ` +
-          `(bin/smithers ui >/dev/null 2>&1 &) ; sleep 4; echo "opened http://127.0.0.1:7331/workflows/audit"`,
+        `id=report-demo-$(date +%s); ` +
+          `bin/smithers up audit/workflows/audit.tsx --run-id $id ` +
+          `--input '{"file":"DeFiVulnLabs/src/test/txorigin.sol"}' >/dev/null 2>&1 && ` +
+          `bin/smithers ui $id 2>&1 | grep -a "^UI URL"`,
       );
     },
   },

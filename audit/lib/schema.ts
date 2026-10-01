@@ -1,5 +1,12 @@
 import { z } from "zod/v4";
 
+// Input to every audit workflow: a contract path relative to the repo root,
+// scanned by the regex baseline (offline, free) or the LLM agent.
+export const auditInput = z.object({
+  file: z.string(),
+  mode: z.enum(["baseline", "agent"]).default("baseline"),
+});
+
 // One finding a scanner reports. This is the contract every step shares.
 export const finding = z.object({
   kind: z.string(),
@@ -24,5 +31,7 @@ export const report = z.object({
   findings: z.array(finding),
 });
 
+export type AuditInput = z.infer<typeof auditInput>;
 export type Finding = z.infer<typeof finding>;
 export type ScanResult = z.infer<typeof scanResult>;
+export type Report = z.infer<typeof report>;

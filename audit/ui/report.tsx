@@ -2,24 +2,28 @@
 // Custom Smithers UI: renders the `report` task output as an audit report.
 // Declared in workflows/audit.tsx with <UI entry="../ui/report.tsx" />.
 //   bin/smithers ui <runId>
-import { createGatewayReactRoot, useGatewayNodeOutput } from "smthrs/gateway-react";
+import { createGatewayReactRoot, runIdFromUrl, useRow } from "smthrs/gateway-react";
+import type { Report } from "../lib/schema";
 import { Findings } from "./findings";
+import { reportOf } from "./report-row";
 import { STYLE } from "./style";
 
-const runId = new URLSearchParams(location.search).get("runId") ?? undefined;
+const runId = runIdFromUrl();
 
 function App() {
-  const out = useGatewayNodeOutput({ runId, nodeId: "report", iteration: 0 });
-  const row: any = (out.data as any)?.row ?? out.data;
+  const { data, error } = useRow<Report>({ runId, nodeId: "report", iteration: 0 });
+  const row = reportOf(data);
   return (
     <main className="report">
       <style>{STYLE}</style>
       <header>
         <p className="eyebrow">Security review · Smithers audit pipeline</p>
         <h1>{row?.file ?? "Waiting for the report task…"}</h1>
-        <p className="meta">run {runId}</p>
+        <p className="meta">{runId ? `run ${runId}` : "no runId in the URL"}</p>
       </header>
-      {row ? <Findings findings={row.findings} /> : <p>Pending.</p>}
+      {error ? <p className="error">{error.message}</p>
+        : row ? <Findings findings={row.findings} />
+        : <p>Pending.</p>}
     </main>
   );
 }
