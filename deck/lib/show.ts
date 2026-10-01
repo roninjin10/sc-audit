@@ -1,7 +1,7 @@
-import { startKeyboard } from "./keys";
-import { shellLog } from "./run";
-import { C, W, sleep, write } from "./tty";
-import type { Slide } from "./types";
+import { startKeyboard } from "./keys.ts";
+import { shellLog } from "./run.ts";
+import { C, W, sleep, write } from "./tty.ts";
+import type { Slide } from "./types.ts";
 
 function header(s: Slide, n: number, total: number, clear = true) {
   if (clear) write("\x1b[2J\x1b[H\x1b[?25l");

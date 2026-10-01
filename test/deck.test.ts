@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT } from "../deck/lib/run";
-import { rehearse } from "../deck/lib/show";
-import { SLIDES } from "../deck/slides";
+import { ROOT } from "../deck/lib/run.ts";
+import { rehearse } from "../deck/lib/show.ts";
+import { SLIDES } from "../deck/slides/index.ts";
 
 const SLIDE_DIR = resolve(ROOT, "deck/slides");
 const visible = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, "");

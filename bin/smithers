@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# The Smithers CLI pinned in package.json (smthrs 0.35.0, the last 0.x release).
+# The Smithers 1.x CLI that `bun install` linked (scripts/link-smithers.mjs),
+# so the CLI and the packages flows import always come from one checkout.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cli="$root/node_modules/smthrs/src/bin/smithers.js"
+cli="$root/node_modules/@smthrs/cli/bin/smithers.mjs"
 if [[ ! -f "$cli" ]]; then
-  echo "smithers: missing $cli. Run 'bun install' in $root first." >&2
+  echo "smithers: missing $cli. Build Smithers 1.x (see README), then run 'bun install' here." >&2
   exit 1
 fi
-exec bun "$cli" "$@"
+exec node "$cli" "$@"

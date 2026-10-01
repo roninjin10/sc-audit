@@ -1,11 +1,11 @@
 // Why Smithers, condensed from the Smithers technical deck.
-import { C, box, bullet, write } from "../lib/tty";
-import type { Slide } from "../lib/types";
+import { C, box, bullet, write } from "../lib/tty.ts";
+import type { Slide } from "../lib/types.ts";
 
 export const INTRO: Slide[] = [
   {
     title: "SMITHERS",
-    subtitle: "durable AI workflow orchestration as a JSX runtime",
+    subtitle: "durable, typed flows for AI agents",
     render: () => {
       write(`${C.cyan}
    ███████╗███╗   ███╗██╗████████╗██╗  ██╗███████╗██████╗ ███████╗
@@ -37,17 +37,17 @@ export const INTRO: Slide[] = [
   },
   {
     title: "THE PRIMITIVES",
-    subtitle: "Render → execute → persist → re-render. That is the whole model.",
+    subtitle: "Plan → approve → run. Every step is journaled.",
     render: () =>
       box("", [
-        `${C.cyan}<Task>${C.reset}       durable step, output decoded by a Zod schema`,
-        `${C.cyan}<Sequence>${C.reset}   run children in order`,
-        `${C.cyan}<Parallel>${C.reset}   run children at once`,
-        `${C.cyan}<Loop>${C.reset}       repeat until a condition holds`,
-        `${C.cyan}<Approval>${C.reset}   durably suspend until a human answers`,
-        `${C.cyan}<UI>${C.reset}         ship a custom front end with the workflow`,
+        `${C.cyan}Action.make${C.reset}       a typed step: Effect Schema in, Effect Schema out`,
+        `${C.cyan}AgentAction${C.reset}       a step a model answers, validated against its schema`,
+        `${C.cyan}Flow.make${C.reset}         a typed program over actions, in flows/<id>/flow.ts`,
+        `${C.cyan}Node.all${C.reset}          run children at once`,
+        `${C.cyan}Node.bindPlanned${C.reset}  feed one step's result into the next`,
+        `${C.cyan}smthrs eval${C.reset}       score a suite of cases against the flow`,
         "",
-        `${C.dim}Every output schema is a SQLite table. Crash anywhere, resume.${C.reset}`,
+        `${C.dim}Every step's result is journaled. Crash anywhere, resume.${C.reset}`,
       ]),
   },
 ];

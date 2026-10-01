@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readContract } from "../audit/lib/source";
-import { overflow, reentrancy, SCANNERS, txOrigin } from "../audit/scanners";
-import { lineOf, toResult } from "../audit/scanners/scanner";
+import { readContract } from "../audit/lib/source.ts";
+import { overflow, reentrancy, SCANNERS, txOrigin } from "../audit/scanners/index.ts";
+import { lineOf, toResult } from "../audit/scanners/scanner.ts";
 
 const REENTRANCY = "DeFiVulnLabs/src/test/Reentrancy.sol";
 const ERC777 = "DeFiVulnLabs/src/test/ERC777-reentrancy.sol";

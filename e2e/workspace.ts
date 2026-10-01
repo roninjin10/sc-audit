@@ -1,21 +1,23 @@
 // Real end-to-end helpers: no mocks. Each suite runs the real CLI in a fresh
-// copy of this repo so it never reads or writes your local smithers.db or eval
-// reports, and a stale result can never pass a test.
-import { Database } from "bun:sqlite";
+// copy of this repo, with its own .flows/ state, so it never reads or writes
+// your local runs and a stale result can never pass a test.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-export const REPO = resolve(import.meta.dir, "..");
+export const REPO = resolve(import.meta.dirname, "..");
 
 export type Result = { code: number; out: string };
+export type Run = { runId: string; status: string; output?: any; cause?: string };
 
 export type Workspace = {
   dir: string;
   run: (cmd: string, opts?: { env?: Record<string, string>; timeoutMs?: number }) => Result;
-  // Rows a run wrote to one of its output tables (`report`, `scan`, ...).
-  rows: <T = Record<string, any>>(table: string, runId: string) => T[];
+  // Start a flow, wait for it to settle, and read back its result.
+  flow: (flow: string, data: object, opts?: { timeoutMs?: number }) => Run & { code: number; out: string };
+  // The artifact `smthrs eval run --run-id <id>` saved.
+  evalRun: (runId: string) => any;
   dispose: () => void;
 };
 
@@ -36,37 +38,37 @@ export function createWorkspace(): Workspace {
   symlinkSync(join(REPO, "node_modules"), join(dir, "node_modules"));
   symlinkSync(join(REPO, "DeFiVulnLabs"), join(dir, "DeFiVulnLabs"));
 
+  const run: Workspace["run"] = (cmd, { env = {}, timeoutMs = 300_000 } = {}) => {
+    const r = spawnSync("bash", ["-o", "pipefail", "-c", cmd], {
+      cwd: dir,
+      encoding: "utf8",
+      timeout: timeoutMs,
+      env: { ...process.env, SMITHERS_NO_BROWSER: "1", NO_COLOR: "1", ...env },
+    });
+    return { code: r.status ?? 1, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+  };
+
   return {
     dir,
-    run(cmd, { env = {}, timeoutMs = 120_000 } = {}) {
-      const r = spawnSync("bash", ["-o", "pipefail", "-c", cmd], {
-        cwd: dir,
-        encoding: "utf8",
-        timeout: timeoutMs,
-        env: { ...process.env, SMITHERS_NO_BROWSER: "1", NO_COLOR: "1", ...env },
-      });
-      return { code: r.status ?? 1, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+    run,
+    flow(flow, data, { timeoutMs = 600_000 } = {}) {
+      const started = run(`bin/smithers flow start ${flow} --data '${JSON.stringify(data)}' --wait --format json`, { timeoutMs });
+      const runId = /"runId":\s*"([^"]+)"/.exec(started.out)?.[1];
+      if (!runId) throw new Error(`no run id from flow start:\n${started.out}`);
+      const show = JSON.parse(run(`bin/smithers runs show ${runId} --format json 2>/dev/null`).out);
+      const text = show.diagnosis?.nativeResolution?.result?.text;
+      return {
+        ...started,
+        runId,
+        status: show.status,
+        output: show.status === "completed" && typeof text === "string" ? JSON.parse(text) : undefined,
+        cause: show.diagnosis?.cause,
+      };
     },
-    rows(table, runId) {
-      const db = new Database(join(dir, "smithers.db"), { readonly: true });
-      try {
-        return db.query(`select * from "${table}" where run_id = ?`).all(runId).map((row: any) => {
-          for (const [k, v] of Object.entries(row)) {
-            if (typeof v === "string" && /^[[{]/.test(v)) row[k] = JSON.parse(v);
-          }
-          return row;
-        });
-      } finally {
-        db.close();
-      }
-    },
-    dispose() {
-      spawnSync("bin/smithers", ["gateway", "stop"], { cwd: dir });
-      rmSync(dir, { recursive: true, force: true });
-    },
+    evalRun: (runId) => JSON.parse(readFileSync(join(dir, ".flows/evals/runs", `${runId}.json`), "utf8")),
+    dispose: () => rmSync(dir, { recursive: true, force: true }),
   };
 }
 
-// The eval report `smithers eval` wrote for a suite.
-export const evalReport = (ws: Workspace, suite: string) =>
-  JSON.parse(readFileSync(join(ws.dir, ".smithers/evals", `${suite}.json`), "utf8"));
+export const scores = (artifact: any) =>
+  Object.fromEntries(artifact.cases.map((c: any) => [c.case, c.error ? "error" : c.observations[0].score]));

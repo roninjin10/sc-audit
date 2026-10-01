@@ -2,4 +2,3 @@
 # `bun test` runs the fast hermetic suite. Real end-to-end runs are opt-in:
 # `bun run test:e2e` (see README).
 root = "./test"
-preload = ["./test/setup.ts"]

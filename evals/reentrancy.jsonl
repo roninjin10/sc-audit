@@ -1,0 +1,3 @@
+{"name":"positive-classic","input":{"file":"DeFiVulnLabs/src/test/Reentrancy.sol"},"expected":{"found":true}}
+{"name":"positive-erc777","input":{"file":"DeFiVulnLabs/src/test/ERC777-reentrancy.sol"},"expected":{"found":true}}
+{"name":"negative-tx-origin","input":{"file":"DeFiVulnLabs/src/test/txorigin.sol"},"expected":{"found":false}}

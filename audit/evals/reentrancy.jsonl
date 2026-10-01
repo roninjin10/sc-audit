@@ -1,3 +1,0 @@
-{"id":"positive-classic","input":{"file":"DeFiVulnLabs/src/test/Reentrancy.sol"},"expected":{"status":"finished","outputContains":{"scan":[{"found":true}]}}}
-{"id":"positive-erc777","input":{"file":"DeFiVulnLabs/src/test/ERC777-reentrancy.sol"},"expected":{"status":"finished","outputContains":{"scan":[{"found":true}]}}}
-{"id":"negative-tx-origin","input":{"file":"DeFiVulnLabs/src/test/txorigin.sol"},"expected":{"status":"finished","outputContains":{"scan":[{"found":false}]}}}

@@ -1,28 +1,25 @@
-import { sh } from "../lib/run";
-import { C, bullet, nvim, write } from "../lib/tty";
-import type { Slide } from "../lib/types";
+import { sh } from "../lib/run.ts";
+import { C, bullet, nvim, write } from "../lib/tty.ts";
+import type { Slide } from "../lib/types.ts";
 
 export const UI: Slide[] = [
   {
-    title: "A CUSTOM UI",
-    subtitle: "The workflow ships its own front end.",
+    title: "THE REPORT",
+    subtitle: "A finished run, rendered as an audit report.",
     render: () => {
-      write(`   ${C.cyan}<UI entry="../ui/report.tsx" title="Audit report" />${C.reset}\n`);
-      nvim("audit/ui/report.tsx", "useRow → the report row");
+      write(`   ${C.cyan}bin/report [runId]${C.reset}   reads the run's result, writes one HTML page\n`);
+      nvim("audit/ui/report.tsx", "renderToStaticMarkup → a self-contained page");
       nvim("audit/ui/findings.tsx", "severity summary + numbered findings");
-      bullet("the Gateway bundles the TSX and serves it next to the run");
+      bullet("the run's result is typed by the flow's success schema");
     },
   },
   {
     title: "OPEN THE REPORT",
-    subtitle: "Live: smithers ui <runId> opens the browser.",
+    subtitle: "Live: audit a contract, then open its report.",
     live: true,
     render: async () => {
       await sh(
-        `id=report-demo-$(date +%s); ` +
-          `bin/smithers up audit/workflows/audit.tsx --run-id $id ` +
-          `--input '{"file":"DeFiVulnLabs/src/test/txorigin.sol"}' >/dev/null 2>&1 && ` +
-          `bin/smithers ui $id 2>&1 | grep -a "^UI URL"`,
+        `bin/smithers flow start audit --data '{"file":"DeFiVulnLabs/src/test/txorigin.sol"}' --wait --silent >/dev/null && bin/report`,
       );
     },
   },
@@ -30,12 +27,12 @@ export const UI: Slide[] = [
     title: "RECAP",
     subtitle: "",
     render: () => {
-      write(`   1  ${C.bold}pipeline${C.reset}   workflows/audit.tsx          Parallel scanners → report
-   2  ${C.bold}evals${C.reset}      evals/*.jsonl                whole pipeline + one step
-   3  ${C.bold}data${C.reset}       harvest/optimism.tsx         real audits → more cases
+      write(`   1  ${C.bold}pipeline${C.reset}   flows/audit/flow.ts          Node.all scanners → report
+   2  ${C.bold}evals${C.reset}      evals/*.eval.ts              whole pipeline + one step
+   3  ${C.bold}data${C.reset}       flows/harvest-optimism       real audits → more cases
    4  ${C.bold}train${C.reset}      fireworks/train.sh           evals → fine-tune → re-eval
-   5  ${C.bold}ui${C.reset}         ui/report.tsx                the run as an audit report\n\n`);
-      write(`   ${C.green}${C.bold}bunx smthrs init${C.reset}   ${C.dim}smithers.sh${C.reset}\n`);
+   5  ${C.bold}report${C.reset}     bin/report [runId]           the run as an audit report\n\n`);
+      write(`   ${C.green}${C.bold}github.com/smithersai/smithers${C.reset}   ${C.dim}smithers.sh${C.reset}\n`);
     },
   },
 ];

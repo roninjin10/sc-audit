@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { groupByContract, writeCases, type Harvested } from "../audit/harvest/write-cases";
+import { groupByContract, writeCases, type Harvested } from "../audit/harvest/write-cases.ts";
 
 const SHA = "93d3bd411a8ae75702539ac9c5fe00bad21d4104";
 const raw = (path: string, ref = SHA) => `https://raw.githubusercontent.com/ethereum-optimism/optimism/${ref}/${path}`;
@@ -47,19 +47,23 @@ describe("writeCases", () => {
       c("overflow", raw("src/Fixed.sol", "develop")),
       c("overflow", `https://github.com/ethereum-optimism/optimism/blob/${SHA}/src/C.sol`),
       c("overflow", raw("../develop/src/D.sol")),
+      c("overflow", raw("README.md#Fake.sol")),
+      c("overflow", `${raw("src/Q.sol")}?ref=develop`),
     ], fetchText, out);
 
     expect(res.count).toBe(1);
-    expect(res.skipped.map((s) => s.replace(/^op-\w+-[0-9a-f]{7}: /, ""))).toEqual([
+    expect(res.skipped.map((s) => s.replace(/^op-\S+-[0-9a-f]{7}: /, ""))).toEqual([
       `${raw("src/Gone.sol")}: HTTP 404`,
       `${raw("src/Page.sol")}: not Solidity`,
       `${raw("src/Fixed.sol", "develop")}: not a commit-pinned raw.githubusercontent.com .sol URL`,
       `https://github.com/ethereum-optimism/optimism/blob/${SHA}/src/C.sol: not a commit-pinned raw.githubusercontent.com .sol URL`,
       `${raw("../develop/src/D.sol")}: not a commit-pinned raw.githubusercontent.com .sol URL`,
+      `${raw("README.md#Fake.sol")}: not a commit-pinned raw.githubusercontent.com .sol URL`,
+      `${raw("src/Q.sol")}?ref=develop: not a commit-pinned raw.githubusercontent.com .sol URL`,
     ]);
     const [line] = readFileSync(res.path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-    expect(line).toMatchObject({ expected: { outputContains: { report: [{ verdict: "reentrancy" }] } } });
-    expect(line.input.file).toEndWith(`/contracts/${line.id}.sol`);
+    expect(line).toMatchObject({ expected: { verdict: "reentrancy" } });
+    expect(line.input.file).toEndWith(`/contracts/${line.name}.sol`);
     expect(readFileSync(line.input.file, "utf8")).toContain(raw("src/A.sol"));
   });
 });

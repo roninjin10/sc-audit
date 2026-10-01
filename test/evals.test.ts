@@ -1,47 +1,34 @@
-// Lint the eval suites so a new case cannot point at a missing contract or
+// Lint the eval cases so a new case cannot point at a missing contract or
 // expect a verdict the pipeline can never produce.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { auditInput } from "../audit/lib/schema";
-import { readContract, ROOT } from "../audit/lib/source";
-import { SCANNERS } from "../audit/scanners";
+import { readContract, ROOT } from "../audit/lib/source.ts";
+import { SCANNERS } from "../audit/scanners/index.ts";
+import { readCases } from "../evals/suite.ts";
 
-const DIR = resolve(ROOT, "audit/evals");
-const suites = readdirSync(DIR).filter((f) => f.endsWith(".jsonl"));
+const suites = readdirSync(resolve(ROOT, "evals")).filter((f) => f.endsWith(".jsonl"));
 const KINDS = new Set(SCANNERS.map((s) => s.kind));
-const read = (suite: string) =>
-  readFileSync(resolve(DIR, suite), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 
 describe.each(suites)("%s", (suite) => {
-  const cases = read(suite);
+  const cases = readCases(`evals/${suite}`);
 
-  test("ids are unique", () => {
-    const ids = cases.map((c) => c.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  test("names are unique", () => {
+    const names = cases.map((c) => c.name);
+    expect(new Set(names).size).toBe(names.length);
   });
 
-  test.each(cases.map((c) => [c.id, c]))("%s is runnable", (_id, c: any) => {
-    const input = auditInput.parse(c.input);
-    expect(readContract(input.file)).toContain("pragma solidity");
-    expect(c.expected.status).toBe("finished");
-    const report = c.expected.outputContains.report?.[0];
-    const scan = c.expected.outputContains.scan?.[0];
-    expect(report ?? scan).toBeDefined();
-    if (report) {
+  test.each(cases.map((c) => [c.name, c]))("%s is runnable", (_name, c: any) => {
+    expect(readContract(c.input.file)).toContain("pragma solidity");
+    expect(Object.keys(c.expected)).toHaveLength(1);
+    if ("verdict" in c.expected) {
       // The exact string buildReport produces: sorted, unique, known kinds. "" is a clean contract.
-      expect(report.verdict).toBeString();
-      const kinds: string[] = report.verdict ? report.verdict.split(",") : [];
-      expect(report.verdict).toBe([...new Set(kinds)].sort().join(","));
+      expect(c.expected.verdict).toBeString();
+      const kinds: string[] = c.expected.verdict ? c.expected.verdict.split(",") : [];
+      expect(c.expected.verdict).toBe([...new Set(kinds)].sort().join(","));
       for (const k of kinds) expect(KINDS.has(k)).toBe(true);
+    } else {
+      expect(typeof c.expected.found).toBe("boolean");
     }
-    if (scan) expect(typeof scan.found).toBe("boolean");
   });
-});
-
-test("the agent suite mirrors the baseline suite", () => {
-  const agent = read("reentrancy.agent.jsonl");
-  const baseline = read("reentrancy.jsonl");
-  expect(agent.map((c) => ({ ...c, input: { file: c.input.file } }))).toEqual(baseline);
-  for (const c of agent) expect(c.input.mode).toBe("agent");
 });

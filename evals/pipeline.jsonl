@@ -1,0 +1,3 @@
+{"name":"reentrancy-classic","input":{"file":"DeFiVulnLabs/src/test/Reentrancy.sol"},"expected":{"verdict":"reentrancy"}}
+{"name":"tx-origin-wallet","input":{"file":"DeFiVulnLabs/src/test/txorigin.sol"},"expected":{"verdict":"tx-origin"}}
+{"name":"overflow-timelock","input":{"file":"DeFiVulnLabs/src/test/Overflow.sol"},"expected":{"verdict":"overflow"}}

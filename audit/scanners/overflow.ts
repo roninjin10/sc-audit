@@ -1,4 +1,4 @@
-import { lineOf, type Scanner } from "./scanner";
+import { lineOf, type Scanner } from "./scanner.ts";
 
 export const overflow: Scanner = {
   kind: "overflow",

@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { buildReport } from "../audit/lib/report";
-import { scanBody } from "../audit/lib/scan-task";
-import { auditInput, scanResult, type Finding } from "../audit/lib/schema";
-import { numbered, readContract } from "../audit/lib/source";
-import { reentrancy } from "../audit/scanners";
+import { scanPrompt } from "../audit/lib/agent.ts";
+import { buildReport } from "../audit/lib/report.ts";
+import type { Finding } from "../audit/lib/schema.ts";
+import { numbered, readContract } from "../audit/lib/source.ts";
 
 const finding = (kind: string, line = 1): Finding =>
   ({ kind, severity: "high", line, title: "t", why: "w" });
@@ -32,24 +31,9 @@ describe("source", () => {
   });
 });
 
-describe("scanBody", () => {
-  const file = "DeFiVulnLabs/src/test/Reentrancy.sol";
-
-  test("baseline mode is a compute function returning a valid scan", () => {
-    const body = scanBody(reentrancy, auditInput.parse({ file }));
-    expect(typeof body).toBe("function");
-    const result = scanResult.parse((body as () => unknown)());
-    expect(result.found).toBe(true);
-  });
-
-  test("agent mode is a prompt with the numbered contract and one kind", () => {
-    const body = scanBody(reentrancy, auditInput.parse({ file, mode: "agent" }));
-    expect(body).toBeString();
-    expect(body as string).toContain(`Only report kind "reentrancy"`);
-    expect(body as string).toContain("39:         (bool send, ) = msg.sender.call{value: _weiToWithdraw}");
-  });
-
-  test("a missing mode means baseline, never an agent prompt without an agent", () => {
-    expect(typeof scanBody(reentrancy, { file } as never)).toBe("function");
-  });
+test("the agent prompt names one kind and carries the numbered contract", () => {
+  const prompt = scanPrompt("reentrancy", "Find reentrancy.", numbered("a\nb"));
+  expect(prompt).toContain(`Only report kind "reentrancy"`);
+  expect(prompt).toContain("Find reentrancy.");
+  expect(prompt).toEndWith("1: a\n2: b");
 });

@@ -5,7 +5,7 @@
 #   bin/deck --check   # rehearse every slide headlessly; exits non-zero if a live demo breaks
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ "${1:-}" == "--check" ]]; then
-  exec bin/smithers up deck/deck.tsx --run-id "rehearse-$(date +%s)" --input "{\"startAt\":${2:-0},\"rehearse\":true}"
-fi
-exec bin/smithers up deck/deck.tsx --run-id "talk-$(date +%s)" --input "{\"startAt\":${1:-0}}"
+rehearse=false
+if [[ "${1:-}" == "--check" ]]; then rehearse=true; shift; fi
+# --silent hands the terminal to the slideshow instead of the CLI's progress view.
+exec bin/smithers flow start deck --data "{\"startAt\":${1:-0},\"rehearse\":$rehearse}" --wait --silent

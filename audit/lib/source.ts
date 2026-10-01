@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 // The repo root (sc-audit/). Case files and generated output resolve from here,
-// so workflows and scripts behave the same from any working directory.
-export const ROOT = resolve(import.meta.dir, "../..");
+// so flows and scripts behave the same from any working directory.
+export const ROOT = resolve(import.meta.dirname, "../..");
 
 export function readContract(file: string) {
   const path = resolve(ROOT, file);

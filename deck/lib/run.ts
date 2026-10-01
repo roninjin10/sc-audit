@@ -1,10 +1,9 @@
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { C, write } from "./tty";
+import { C, write } from "./tty.ts";
 
 // Repo root (sc-audit/). Every live command runs from here.
-export const ROOT = resolve(import.meta.dir, "../..");
+export const ROOT = resolve(import.meta.dirname, "../..");
 
 // Every command a slide ran, so `bin/deck --check` can fail on a broken one.
 export const shellLog: { cmd: string; code: number }[] = [];
@@ -29,17 +28,16 @@ export function sh(cmd: string, shown = cmd): Promise<number> {
   });
 }
 
-// Run a Smithers eval quietly, then print the scoreboard. `smithers eval`
-// exits 1 when a case fails, which the demo expects; any other non-zero exit
-// means the eval itself broke, so show its log instead of a stale report.
-// `passes` is the score the slide narrates; any other score fails the slide.
-export async function evalSuite(workflow: string, cases: string, suite: string, passes: number, extra = "") {
-  rmSync(resolve(ROOT, ".smithers/evals", `${suite}.json`), { force: true });
-  const log = `.smithers/eval-${suite}.log`;
-  const evalCmd = `bin/smithers eval ${workflow} --cases ${cases} --suite ${suite} --force${extra ? ` ${extra}` : ""}`;
+// Run a Smithers eval suite quietly, then print the scoreboard for exactly that
+// run, so a crashed eval can never show an older report. `passes` is the score
+// the slide narrates; any other score fails the slide.
+export async function evalSuite(suite: string, passes: number) {
+  const runId = `${suite}-${Date.now()}`;
+  const log = `.flows/eval-${suite}.log`;
+  const evalCmd = `bin/smithers eval run ${suite}`;
   await sh(
-    `${evalCmd} >${log} 2>&1; ` +
-      `[ $? -le 1 ] && bun audit/evals/scoreboard.ts ${suite} --expect ${passes} || { tail -20 ${log}; exit 1; }`,
+    `mkdir -p .flows && ${evalCmd} --run-id ${runId} --silent >${log} 2>&1 || { tail -20 ${log}; exit 1; }; ` +
+      `bun evals/scoreboard.ts ${runId} --expect ${passes}`,
     evalCmd,
   );
 }

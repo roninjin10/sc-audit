@@ -3,9 +3,9 @@
 //   bun audit/fireworks/to-dataset.ts > audit/fireworks/out/train.jsonl
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { numbered, readContract, ROOT } from "../lib/source";
+import { numbered, readContract, ROOT } from "../lib/source.ts";
 
-export const CASE_FILES = ["audit/evals/pipeline.jsonl", "audit/harvest/out/optimism.jsonl"];
+export const CASE_FILES = ["evals/pipeline.jsonl", "audit/harvest/out/optimism.jsonl"];
 
 export const SYSTEM = "You audit Solidity. Reply with the comma-separated vulnerability kinds.";
 
@@ -18,10 +18,10 @@ export function toExamples(caseFiles = CASE_FILES) {
     if (!existsSync(path)) continue;
     for (const line of readFileSync(path, "utf8").split("\n").filter(Boolean)) {
       const c = JSON.parse(line);
-      const verdict = c.expected.outputContains.report[0].verdict;
+      const verdict = c.expected.verdict;
       let src: string;
       try { src = readContract(c.input.file); } catch (e) {
-        console.error(`skip ${c.id}: ${(e as Error).message}`);
+        console.error(`skip ${c.name}: ${(e as Error).message}`);
         continue;
       }
       examples.push({

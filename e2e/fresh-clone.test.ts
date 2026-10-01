@@ -1,6 +1,6 @@
-// What a fork gets: clone the committed HEAD, install from the lockfile, and
-// run the checks and one audit. Catches uncommitted files and lockfile drift.
-// It tests HEAD, so commit before running it.
+// What a fork gets: clone the committed HEAD, install from the lockfile (which
+// links SMITHERS_HOME), and run the checks and one audit. Catches uncommitted
+// files and lockfile drift. It tests HEAD, so commit before running it.
 import { afterAll, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -24,7 +24,7 @@ test("a fresh clone installs, passes its checks, and audits a contract", () => {
     ["bun install --frozen-lockfile"],
     ["bun run typecheck"],
     ["bun run test"],
-    [`bin/smithers up audit/workflows/audit.tsx --input '{"file":"DeFiVulnLabs/src/test/Overflow.sol"}' | grep -a "status: finished"`],
+    [`bin/smithers flow start audit --data '{"file":"DeFiVulnLabs/src/test/Overflow.sol"}' --wait --silent`],
   ];
   for (const [cmd, cwd] of steps) {
     const r = sh(cmd, cwd);

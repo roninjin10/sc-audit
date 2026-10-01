@@ -1,4 +1,4 @@
-import { lineOf, type Scanner } from "./scanner";
+import { lineOf, type Scanner } from "./scanner.ts";
 
 export const txOrigin: Scanner = {
   kind: "tx-origin",

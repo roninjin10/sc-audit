@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Render a finished audit run as an HTML report and open it: bin/report [runId]
+# SMITHERS_NO_BROWSER=1 prints the path without opening it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec bun audit/ui/open.ts "$@"

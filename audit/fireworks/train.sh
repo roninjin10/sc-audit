@@ -20,5 +20,5 @@ run firectl create sftj \
   --dataset sc-audit-v1 \
   --output-model sc-auditor-v1 \
   --epochs 3
-# When it finishes: point audit/lib/agent.ts at the tuned model and rerun the evals.
-# Ship only if it beats the current model on audit/evals/*.jsonl.
+# When it finishes: point SEAT in audit/lib/agent.ts at the tuned model and rerun the evals.
+# Ship only if it beats the current model on evals/*.jsonl.

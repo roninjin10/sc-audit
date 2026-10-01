@@ -8,8 +8,8 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "smthrs",
+    "jsxImportSource": "react",
     "types": ["bun"]
   },
-  "include": ["types", "audit", "deck", "test", "e2e", ".smithers/workflows", ".smithers/ui"]
+  "include": ["audit", "deck", "evals", "flows", "test", "e2e"]
 }

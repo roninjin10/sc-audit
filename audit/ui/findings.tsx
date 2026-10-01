@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { Finding } from "../lib/schema";
+import type { Finding } from "../lib/schema.ts";
 
 const ORDER: Finding["severity"][] = ["critical", "high", "medium", "low"];
 

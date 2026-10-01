@@ -5,17 +5,50 @@ on:
     branches: [main]
   pull_request:
 
+# Smithers 1.x is not on npm yet, so CI builds a pinned checkout first.
+env:
+  SMITHERS_REF: 9ebe8a9bb92be49cea89bd46f9c43d581fcbac14
+  SMITHERS_HOME: ${{ github.workspace }}/smithers
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          path: sc-audit
           submodules: true
+      - uses: actions/checkout@v4
+        with:
+          repository: smithersai/smithers
+          ref: ${{ env.SMITHERS_REF }}
+          path: smithers
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: smithers
+      - name: Build Smithers
+        working-directory: smithers
+        run: |
+          rustup toolchain install
+          pnpm install --frozen-lockfile
+          cargo build --locked --release -p smithers-ffi --bin smithers-jj-export
+      - name: Install jj (Smithers runs flows in a jj workspace)
+        run: |
+          curl -fsSL https://github.com/jj-vcs/jj/releases/download/v0.39.0/jj-v0.39.0-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /usr/local/bin ./jj
+          jj --version
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run test
-      - run: bunx playwright-core install --with-deps chromium-headless-shell
-      # No Claude in CI: the agent suites run locally with `bun run test:e2e`.
-      - run: bun run test:e2e:offline
+      - name: Test
+        working-directory: sc-audit
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run test
+          bunx playwright-core install --with-deps chromium-headless-shell
+          # No Claude in CI: the agent suites run locally with `bun run test:e2e`.
+          bun run test:e2e:offline

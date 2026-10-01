@@ -2,13 +2,12 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SYSTEM, toExamples } from "../audit/fireworks/to-dataset";
+import { SYSTEM, toExamples } from "../audit/fireworks/to-dataset.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "sc-audit-dataset-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const kase = (id: string, file: string, verdict: string) =>
-  JSON.stringify({ id, input: { file }, expected: { status: "finished", outputContains: { report: [{ verdict }] } } });
+const kase = (name: string, file: string, verdict: string) => JSON.stringify({ name, input: { file }, expected: { verdict } });
 
 test("each pipeline case becomes one chat example: numbered contract in, verdict out", () => {
   const cases = join(dir, "cases.jsonl");
