@@ -1,0 +1,3 @@
+[submodule "DeFiVulnLabs"]
+	path = DeFiVulnLabs
+	url = https://github.com/SunWeb3Sec/DeFiVulnLabs.git
