@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "smthrs",
+    "types": ["bun"]
+  },
+  "include": ["types", "audit", "deck", "test", "e2e", ".smithers/workflows", ".smithers/ui"]
+}

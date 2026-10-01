@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
-# Pinned Smithers v0.35.0 CLI from ./smithers (the last 0.x release).
+# The Smithers CLI pinned in package.json (smthrs 0.35.0, the last 0.x release).
+set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-exec bun "$root/smithers/apps/cli/src/index.js" "$@"
+cli="$root/node_modules/smthrs/src/bin/smithers.js"
+if [[ ! -f "$cli" ]]; then
+  echo "smithers: missing $cli. Run 'bun install' in $root first." >&2
+  exit 1
+fi
+exec bun "$cli" "$@"
