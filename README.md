@@ -114,3 +114,11 @@ audit/fireworks/train.sh --dry-run
 ```
 
 To score a different model, change `SEAT` in `audit/lib/agent.ts` and rerun the evals.
+
+## Terminal formatting benchmark
+
+Run `bun run bench` to time the deck's box formatter using four and twenty
+synthetic colored rows. It checks alignment and text, then captures output
+in memory. Each JSON line reports nine warm batches and the median in
+microseconds per box. Compare runs on the same machine and Bun version.
+This runs only the formatter and excludes terminal I/O.
